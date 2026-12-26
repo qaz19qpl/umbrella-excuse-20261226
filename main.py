@@ -23,6 +23,7 @@ def validate(sentence):
     assert "." not in body, "only one terminal period allowed"
     assert "!" not in sentence and "?" not in sentence, "single sentence only"
     assert "  " not in sentence, "no double spaces"
+    assert "\t" not in sentence, "no tabs"
     assert all(ord(ch) >= 32 for ch in sentence), "no control characters"
     # UTF-8 encodability check
     sentence.encode("utf-8")
@@ -49,8 +50,12 @@ def main():
     with open(path, "r", encoding="utf-8", newline="") as handle:
         written = handle.read()
     assert written == payload, "readback does not match intended entry"
-    assert written.rstrip("\n") == SENTENCE, "entry content mismatch"
-    validate(written.rstrip("\n"))
+    assert written.endswith("\n") and not written.endswith("\n\n"), (
+        "entry must end with exactly one newline"
+    )
+    assert written.count("\n") == 1, "entry must contain exactly one newline"
+    assert written[:-1] == SENTENCE, "entry content mismatch"
+    validate(written[:-1])
     return 0
 
 
